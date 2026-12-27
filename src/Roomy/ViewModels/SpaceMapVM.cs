@@ -120,7 +120,8 @@ public sealed class SpaceMapVM : ObservableObject
     async Task ScanAsync()
     {
         if (IsScanning) return;
-        var drive = _drive ?? _main.SystemDrive;
+        // The picked drive may have been unplugged since.
+        var drive = _drive is not null && Drives.Contains(_drive) ? _drive : _main.SystemDrive;
         if (drive is null) return;
         Select(drive);
         IsScanning = true;
@@ -169,6 +170,7 @@ public sealed class SpaceMapVM : ObservableObject
                 HasData = true;
                 if (_mapped is not null) Select(_mapped); // the map on screen is still the previous drive's
             }
+            _main.RefreshDrives();
             _main.ShowToast(S.CantMapDrive + ex.Message);
         }
         finally

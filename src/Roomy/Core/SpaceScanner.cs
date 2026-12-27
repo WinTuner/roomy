@@ -71,7 +71,9 @@ public sealed class SpaceScanner
                 }
             }
         }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or System.Security.SecurityException) { }
+        // A folder that can't be read is skipped. If it's the drive itself (unplugged, say), the scan has
+        // failed, and the caller needs to know instead of showing an empty map.
+        catch (Exception ex) when (depth > 0 && ex is (UnauthorizedAccessException or IOException or System.Security.SecurityException)) { }
 
         node.FileBytes = fileBytes;
         node.FileCount = fileCount;

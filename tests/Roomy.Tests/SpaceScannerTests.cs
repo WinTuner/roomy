@@ -112,4 +112,12 @@ public sealed class SpaceScannerTests : IDisposable
     {
         try { Directory.Delete(_root, recursive: true); } catch { }
     }
+
+    [Fact]
+    public void MissingDriveFailsInsteadOfGivingAnEmptyMap()
+    {
+        var gone = Path.Combine(_root, "unplugged");
+
+        Assert.Throws<DirectoryNotFoundException>(() => new SpaceScanner().Scan(gone));
+    }
 }

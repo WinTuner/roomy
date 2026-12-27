@@ -118,6 +118,10 @@ public sealed class MainVM : ObservableObject
             else Drives.Add(new DriveVM(f.Root, f.Label, f.Total, f.Free));
         }
 
+        // Drives that were unplugged since the last look.
+        foreach (var d in Drives.Where(d => d != SystemDrive && !found.Any(f => string.Equals(f.Root, d.Root, StringComparison.OrdinalIgnoreCase))).ToList())
+            Drives.Remove(d);
+
         SystemDrive ??= (IsDemo ? Drives.FirstOrDefault() : null)
                         ?? Drives.FirstOrDefault(d => string.Equals(d.Root, Env.SystemRoot, StringComparison.OrdinalIgnoreCase))
                         ?? Drives.FirstOrDefault();
